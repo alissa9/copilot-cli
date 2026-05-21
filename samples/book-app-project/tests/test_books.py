@@ -51,3 +51,32 @@ def test_remove_book_invalid():
     collection = BookCollection()
     result = collection.remove_book("Nonexistent Book")
     assert result is False
+
+
+import datetime
+
+def test_add_book_valid_year():
+    collection = BookCollection()
+    current_year = datetime.date.today().year
+    book = collection.add_book("Foundation", "Isaac Asimov", current_year)
+    assert book.year == current_year
+
+
+def test_add_book_future_year():
+    collection = BookCollection()
+    future_year = datetime.date.today().year + 1
+    with pytest.raises(ValueError):
+        collection.add_book("Future Book", "Author", future_year)
+
+
+def test_add_book_zero_year():
+    """Year 0 is allowed as 'unknown'."""
+    collection = BookCollection()
+    book = collection.add_book("Unknown Year Book", "Author", 0)
+    assert book.year == 0
+
+
+def test_add_book_negative_year():
+    collection = BookCollection()
+    with pytest.raises(ValueError):
+        collection.add_book("Negative Year Book", "Author", -100)

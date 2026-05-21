@@ -16,7 +16,8 @@ def show_books(books):
 
     for index, book in enumerate(books, start=1):
         status = "✓" if book.read else " "
-        print(f"{index}. [{status}] {book.title} by {book.author} ({book.year})")
+        year_display = str(book.year) if book.year != 0 else "Unknown"
+        print(f"{index}. [{status}] {book.title} by {book.author} ({year_display})")
 
     print()
 
@@ -26,15 +27,36 @@ def handle_list():
     show_books(books)
 
 
+def _prompt_year() -> int:
+    """Prompt the user for a publication year, re-prompting on invalid input.
+
+    Returns 0 if the user leaves the field blank (unknown year).
+    """
+    import datetime
+    current_year = datetime.date.today().year
+    while True:
+        year_str = input(f"Year (1–{current_year}, or leave blank for unknown): ").strip()
+        if not year_str:
+            return 0
+        try:
+            year = int(year_str)
+        except ValueError:
+            print(f"  Invalid input. Please enter a number between 1 and {current_year}, or press Enter to skip.")
+            continue
+        if year < 1 or year > current_year:
+            print(f"  Year must be between 1 and {current_year}. Try again.")
+            continue
+        return year
+
+
 def handle_add():
     print("\nAdd a New Book\n")
 
     title = input("Title: ").strip()
     author = input("Author: ").strip()
-    year_str = input("Year: ").strip()
+    year = _prompt_year()
 
     try:
-        year = int(year_str) if year_str else 0
         collection.add_book(title, author, year)
         print("\nBook added successfully.\n")
     except ValueError as e:
